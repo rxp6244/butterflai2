@@ -1,120 +1,77 @@
-# ButterflAI 2.0 — Week 04 Learning Handoff
+HANDOFF
+turns: 15
+learns by: example-in-context
 
-**Status:** Week 04 conceptual tutoring completed. Ready to resume model evaluation and interpretation.
+domain: point processes | level: 4 | milestone: none | anchor: likelihood decomposition
+marginal intensity | claim: no | prior: correct | end: deployed | "the KS statistic only evaluates timing through the marginal intensity."
+other deployed: point-process likelihood, intensity integral, integral normalization, peak normalization, conditional-latitude density, time-rescaling, temporal KS, event counts
+other open: thinning, posterior predictive check, model-based simulation check, residual analysis
 
-## 1. Main Experimental Result
+domain: statistical inference | level: 4 | milestone: none | anchor: likelihood decomposition
+ablation | claim: yes | prior: correct | end: deployed | "The strongest individual ablation was amplitude-dependent width"
+leaderboard | claim: yes | prior: correct | end: deployed | "the development leaderboard is provisional because the candidate was selected using the same folds."
+generalization | claim: yes | prior: correct | end: deployed | "If only a few hemicycles improved, I would be less confident that the gain generalizes."
+overfitting | claim: yes | prior: correct | end: deployed | "The selected model may have some overfitting to the development comparisons"
+metric gaming | claim: yes | prior: correct | end: deployed | "Ranking it against the honest models would be metric gaming."
+model selection | claim: yes | prior: none | end: deployed | "Model selection can make the development leaderboard optimistic because I chose the best candidate using the same folds that were used to evaluate it."
+other deployed: held-out likelihood, negative log-likelihood, paired gain, standard error, paired comparison, replication unit, identifiability, nested model, shape parameter, directional hypothesis, controlled ablation, candidate model, model-selection bias, parameter interaction, non-additive effect, information leakage, conditional bound, likelihood decomposition
+other open: paired standard error, parameter stability, independent evaluation
 
-The amplitude-dependent belt-width ablation outperformed the constant-width baseline.
+domain: solar cycle physics | level: 4 | milestone: none | anchor: hemispheric asymmetry
+hemispheric asymmetry | claim: no | prior: none | end: deployed | "whether hemispheric asymmetry justifies separate parameters."
+other deployed: hemicycle, latitude profile, belt width, amplitude-dependent width, latent magnetic belt, threshold-emission model, super-Gaussian latitude profile, Gaussian baseline, latitude centroid, latitude spread, physical plausibility
+other open: latent field, emission mechanism, physical causation, hemispheric parameter pooling
 
-| Metric | Result |
-|---|---|
-| Mean paired held-out gain | +0.6880 nats per hemicycle-year |
-| Paired standard error | 0.2926 |
-| Gain / SE | 2.35 |
-| Hemicycles improved | 16 of 18 |
-| Time-rescaling KS | Essentially unchanged |
+## Week 04 Original Knob
 
-**Interpretation:** Under the Week 03 comparison rule, this is a predictive win rather than a tie. The improvement is widespread across held-out hemicycles.
+**Name:** Super-Gaussian latitude profile
 
-The unchanged temporal KS suggests that improved latitude predictions may explain the likelihood gain, but that explanation has not yet been verified.
+**Research question:** Does a flatter central magnetic belt with sharper edges predict sunspot emergence latitude better than the Gaussian baseline?
 
-## 2. Scientific Understanding Established
+**Parameterization:**
 
-### Prediction versus physical causation
+P(Δλ, w, q) = exp[-0.5(|Δλ|/w)^q]
 
-The learner initially reasoned that the lowest NLL proved amplitude controlled intrinsic belt width. Through discussion, they refined this conclusion:
+- q = 2 exactly recovers the Gaussian baseline.
+- q > 2 produces a flatter center and sharper edges.
 
-- Lower held-out NLL supports predictive usefulness.
-- Paired differences and standard errors establish the strength and consistency of the comparison.
-- Predictive improvement does not establish a physical causal mechanism.
-- Stronger magnetic fields can produce wider observed emergence patterns through thresholding even when intrinsic width is unchanged.
+**Directional hypothesis:** The super-Gaussian profile should produce a positive paired held-out likelihood gain relative to the Gaussian baseline.
 
-### Amplitude versus latitude dependence
+**Development result:**
+- Mean paired gain: +0.1234 nats per hemicycle-year
+- Paired standard error: 0.0466
+- Improved hemicycles: 14 of 18
 
-The learner independently proposed comparing amplitude-only, latitude-only, and combined-width models, including checking whether the amplitude effect survives adjustment for latitude.
+The result supports the predicted direction under the development protocol but does not establish that the underlying magnetic belt is physically super-Gaussian.
 
-This demonstrates emerging understanding of confounding and parameter identifiability.
+## Main Experimental Findings
 
-### Likelihood versus KS
+The strongest individual ablation was amplitude-dependent width, with a mean paired gain of +0.6880 nats per hemicycle-year and a standard error of 0.2926. It improved 16 of 18 hemicycles.
 
-The learner understands that held-out likelihood evaluates the two-dimensional emergence intensity, whereas time-rescaling KS evaluates the latitude-integrated temporal intensity.
+The combined candidate included amplitude-dependent width, a two-sided time profile, and the super-Gaussian latitude profile.
 
-An unchanged KS does not contradict an improved two-dimensional likelihood.
+Its mean paired held-out gain was +0.8990 nats per hemicycle-year, with a standard error of 0.4182. It improved 14 of 18 hemicycles.
 
-## 3. Week 04 Methodology
+The combined gain was smaller than the sum of the individual gains, suggesting non-additive effects. This does not establish which parameter interactions caused the difference.
 
-The leaderboard compares models under a fixed protocol:
+The development leaderboard remains provisional because the models were selected using the same development folds.
 
-- Nine development cycles, comprising 18 hemicycles.
-- Leave-one-cycle-out cross-validation.
-- Cycles 16, 20, and 22 remain sealed.
-- Observation window: \(s\in[-6,+11]\) years.
-- Latitude domain: absolute latitude 0°–60°.
-- Two-dimensional quadrature mesh: 201 × 241.
-- Headline amplitude source: independent sunspot-area record, using a mapping fitted only on training data.
+The learner demonstrated understanding that the two-dimensional likelihood evaluates counts, times, and latitudes, while the time-rescaling KS statistic evaluates timing through the marginal intensity.
 
-Variant names identify model configurations, caching preserves experiment results, and the protocol fingerprint identifies the scoring conditions.
+The per-wing rise parameter's apparent +3.0340 gain is a conditional bound rather than an honest held-out prediction because the held-out hemicycle contributed its own fitted shape parameter.
 
-Different protocol fingerprints imply that leaderboard scores are not directly comparable.
+Synthetic butterfly simulations showed improvements in latitude centroid and spread relative to the baseline, but remaining discrepancies prevent strong physical conclusions.
 
-Changing the observation window changes both the observed event set and the compensator integral, so it cannot be used to improve a model's reported score selectively.
+## Next Learning Priorities
 
-## 4. Model-Family Concepts Reviewed
+1. Apply likelihood decomposition to distinguish temporal and conditional-latitude contributions to the combined model's gain.
+2. Examine identifiability and stability of the super-Gaussian shape parameter across development folds.
+3. Compare amplitude-only, latitude-only, and combined-width models using controlled comparisons.
+4. Investigate hemispheric asymmetry and whether separate parameters are justified.
+5. Preserve the fixed observation window, quadrature mesh, latitude domain, and held-out information rules when comparing models.
 
-The learner discussed comparing gamma, Weibull, two-sided, lognormal, and symmetric time profiles, each analytically normalized to a peak of one.
+**Next-session anchor:** likelihood decomposition.
 
-Peak normalization does not imply equal integrated intensity or equal predicted event counts.
+The learner has used likelihood decomposition correctly to formulate a follow-up question but has not yet demonstrated the calculation or interpreted the separate likelihood contributions.
 
-Ablations change one model component relative to the baseline; joint candidates change multiple components and can reveal interactions.
-
-The Week 04 notebook also requires the learner to invent an additional model knob independently. That task remains open.
-
-## 5. Outstanding Questions
-
-1. Decompose the held-out two-dimensional log-likelihood into temporal and conditional-latitude contributions.
-2. Determine whether the amplitude-width gain primarily reflects spatial improvement.
-3. Compare amplitude-only, latitude-only, and combined-width models using paired held-out scores.
-4. Examine parameter identifiability and the stability of the amplitude exponent.
-5. Assess uncertainty at the cycle level, accounting for possible dependence between hemispheres.
-6. Investigate influential hemicycles, including 19N.
-7. Keep sealed cycles untouched during model development.
-
-## 6. Recommended Next Learning Anchor
-
-**Conditional-latitude likelihood**
-
-Start from:
-
-\[
-\lambda(s)=\int\Lambda(|\lambda|,s)\,d|\lambda|
-\]
-
-and
-
-\[
-p(|\lambda|\mid s)=\frac{\Lambda(|\lambda|,s)}{\lambda(s)}.
-\]
-
-Then reason about:
-
-\[
-\log L_{\mathrm{2D}}
-=
-\log L_{\mathrm{time}}
-+
-\sum_i\log p(|\lambda_i|\mid s_i).
-\]
-
-The learner should explain what each term measures and predict which term might account for the observed amplitude-width improvement.
-
-**Suggested opening question:**
-
-"If amplitude-dependent width improves the conditional-latitude likelihood but leaves temporal likelihood and KS nearly unchanged, what does that tell us about the model's predictive advantage—and what does it still not prove about solar physics?"
-
-## 7. Tutor Guidance
-
-Continue with conceptual questioning before implementation.
-
-Do not supply task solutions or step-by-step reference code. Encourage the learner to propose their own experiments, explain competing hypotheses, and independently invent the additional Week 04 model knob.
-
-**Current learning assessment:** Stronger command of paired comparisons, ablation logic, reproducibility, and the distinction between statistical prediction and physical explanation. Next priority is reasoning about spatial versus temporal likelihood contributions.
+The next session should focus on determining whether the combined model's improvement comes primarily from temporal prediction or conditional-latitude prediction.
